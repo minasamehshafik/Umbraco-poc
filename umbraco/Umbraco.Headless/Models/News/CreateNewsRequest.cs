@@ -14,18 +14,22 @@ public sealed class CreateNewsRequest
     [StringLength(255, MinimumLength = 1)]
     public string Title { get; init; } = string.Empty;
 
-    [StringLength(2000)]
+    [Required(AllowEmptyStrings = false)]
+    [StringLength(2000, MinimumLength = 1)]
     public string? Summary { get; init; }
 
     /// <summary>
     /// HTML markup for the Rich Text Editor property.
     /// </summary>
+    [Required(AllowEmptyStrings = false)]
     public string? Content { get; init; }
 
+    [Required]
     public DateTime? PublishedDate { get; init; }
 
     /// <summary>
     /// Key (GUID) of an existing media item to use as the featured image.
     /// </summary>
+    [Required]
     public Guid? FeaturedImageKey { get; init; }
 }

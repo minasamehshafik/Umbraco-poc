@@ -30,13 +30,24 @@
 
     <div class="field">
       <label for="story-content">Body</label>
-      <textarea id="story-content" formControlName="content" rows="10"></textarea>
+      <textarea
+        id="story-content"
+        formControlName="content"
+        rows="10"
+        [attr.aria-invalid]="invalid('content')"
+      ></textarea>
       <p class="field-hint">Leave a blank line between paragraphs.</p>
+      @if (invalid('content')) {
+        <p class="field-error">{{ message('content') }}</p>
+      }
     </div>
 
     <div class="field">
       <label for="story-date">Published date</label>
-      <input id="story-date" type="date" formControlName="publishedDate" />
+      <input id="story-date" type="date" formControlName="publishedDate" [attr.aria-invalid]="invalid('publishedDate')" />
+      @if (invalid('publishedDate')) {
+        <p class="field-error">{{ message('publishedDate') }}</p>
+      }
     </div>
 
     <div class="field">
@@ -49,7 +60,7 @@
         (change)="onImage($event)"
         [attr.aria-invalid]="imageError() ? true : null"
       />
-      <p class="field-hint">Optional. JPEG, PNG, or WebP, up to 5 MB.</p>
+      <p class="field-hint">JPEG, PNG, or WebP, up to 5 MB.</p>
       @if (imageError(); as message) {
         <p class="field-error">{{ message }}</p>
       }

@@ -186,7 +186,7 @@ public sealed class NewsController : ManagementApiControllerBase
     private IActionResult StatusResult(NewsOperationStatus status) => status switch
     {
         NewsOperationStatus.NotFound => NewsProblem(StatusCodes.Status404NotFound, "News item not found.", "No NewsItem exists with the given id."),
-        NewsOperationStatus.ValidationFailed => NewsProblem(StatusCodes.Status400BadRequest, "Invalid request.", "Title cannot be empty, and FeaturedImageKey cannot be combined with RemoveFeaturedImage."),
+        NewsOperationStatus.ValidationFailed => NewsProblem(StatusCodes.Status400BadRequest, "Invalid request.", "Title, summary, body, published date, and featured image are required. FeaturedImageKey cannot be combined with RemoveFeaturedImage."),
         NewsOperationStatus.MediaNotFound => NewsProblem(StatusCodes.Status400BadRequest, "Featured image not found.", "FeaturedImageKey does not match an existing media item."),
         NewsOperationStatus.Cancelled => NewsProblem(StatusCodes.Status400BadRequest, "Operation cancelled.", "The operation was cancelled by a notification handler."),
         NewsOperationStatus.InvalidParent => NewsProblem(StatusCodes.Status500InternalServerError, "News container is not configured.", "The server's News:ParentKey setting is missing or does not point to a News document."),

@@ -39,7 +39,11 @@ public sealed class NewsService : INewsService
 
     public Attempt<NewsResponse?, NewsOperationStatus> Create(CreateNewsRequest request, int userId)
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
+        if (string.IsNullOrWhiteSpace(request.Title)
+            || string.IsNullOrWhiteSpace(request.Summary)
+            || string.IsNullOrWhiteSpace(request.Content)
+            || request.PublishedDate is null
+            || request.FeaturedImageKey is null)
         {
             return Fail(NewsOperationStatus.ValidationFailed);
         }

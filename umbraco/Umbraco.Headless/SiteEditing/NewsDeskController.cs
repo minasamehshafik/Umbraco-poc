@@ -57,13 +57,17 @@ public sealed class NewsDeskController(
         [StringLength(255, MinimumLength = 1)]
         public string Title { get; set; } = string.Empty;
 
-        [StringLength(2000)]
+        [Required(AllowEmptyStrings = false)]
+        [StringLength(2000, MinimumLength = 1)]
         public string? Summary { get; set; }
 
+        [Required(AllowEmptyStrings = false)]
         public string? Content { get; set; }
 
+        [Required]
         public DateTime? PublishedDate { get; set; }
 
+        [Required]
         public IFormFile? Image { get; set; }
     }
 
@@ -90,29 +94,32 @@ public sealed class NewsDeskController(
     public async Task<IActionResult> Create([FromForm] CreateDeskNewsForm form)
     {
         if (string.IsNullOrWhiteSpace(form.Title))
-        {
             ModelState.AddModelError(nameof(form.Title), "Title cannot be empty.");
+        if (string.IsNullOrWhiteSpace(form.Summary))
+            ModelState.AddModelError(nameof(form.Summary), "Summary cannot be empty.");
+        if (string.IsNullOrWhiteSpace(form.Content))
+            ModelState.AddModelError(nameof(form.Content), "Body cannot be empty.");
+        if (form.PublishedDate is null)
+            ModelState.AddModelError(nameof(form.PublishedDate), "Published date is required.");
+        if (form.Image is not { Length: > 0 })
+            ModelState.AddModelError(nameof(form.Image), "A featured image is required.");
+        if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
-        }
 
-        IMedia? uploaded = null;
-        if (form.Image is { Length: > 0 } image)
-        {
-            var stored = await StoreImage(image, form.Title.Trim());
-            if (stored.Error is not null)
-                return stored.Error;
+        var stored = await StoreImage(form.Image!, form.Title.Trim());
+        if (stored.Error is not null)
+            return stored.Error;
 
-            uploaded = stored.Media;
-        }
+        IMedia uploaded = stored.Media!;
 
         var created = newsService.Create(
             new CreateNewsRequest
             {
                 Title = form.Title.Trim(),
-                Summary = string.IsNullOrWhiteSpace(form.Summary) ? null : form.Summary.Trim(),
+                Summary = form.Summary!.Trim(),
                 Content = ToMarkup(form.Content),
                 PublishedDate = form.PublishedDate,
-                FeaturedImageKey = uploaded?.Key,
+                FeaturedImageKey = uploaded.Key,
             },
             Constants.Security.SuperUserId);
 
@@ -136,7 +143,15 @@ public sealed class NewsDeskController(
         if (Find(key) is not { } item)
             return NotFound();
 
-        var result = contentService.Publish(item, item.PublishedCultures.ToArray());
+        if (MissingRequiredFields(item) is { Count: > 0 } missing)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: $"Fill in {JoinFields(missing)} before publishing.");
+        }
+
+        var cultures = item.PublishedCultures.ToArray();
+        var result = contentService.Publish(item, cultures.Length > 0 ? cultures : ["*"]);
         logger.LogInformation("Site editor {Member} published {Name}", User.FindFirst("email")?.Value, item.Name);
         return result.Success ? Ok(ToItem(item)) : Problem(title: $"Could not publish: {result.Result}");
     }
@@ -257,7 +272,7 @@ public sealed class NewsDeskController(
 
     private IActionResult CreateProblem(NewsOperationStatus status) => status switch
     {
-        NewsOperationStatus.ValidationFailed => Problem(statusCode: StatusCodes.Status400BadRequest, title: "Title cannot be empty."),
+        NewsOperationStatus.ValidationFailed => Problem(statusCode: StatusCodes.Status400BadRequest, title: "Title, summary, body, published date, and featured image are required."),
         NewsOperationStatus.MediaNotFound => Problem(statusCode: StatusCodes.Status400BadRequest, title: "The featured image could not be found."),
         NewsOperationStatus.Cancelled => Problem(statusCode: StatusCodes.Status400BadRequest, title: "The story could not be saved."),
         NewsOperationStatus.InvalidParent => Problem(title: "The news container is not configured."),
@@ -328,6 +343,38 @@ public sealed class NewsDeskController(
 
     private IContent? Find(Guid key)
         => contentService.GetById(key) is { Trashed: false, ContentType.Alias: "newsItem" } item ? item : null;
+
+    private static List<string> MissingRequiredFields(IContent item)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(item.GetValue<string>("newsTitle") ?? item.Name))
+            missing.Add("a title");
+        if (string.IsNullOrWhiteSpace(item.GetValue<string>("newsSummary")))
+            missing.Add("a summary");
+        if (string.IsNullOrWhiteSpace(item.GetValue<string>("newsContent")))
+            missing.Add("a body");
+        if (item.GetValue<DateTime?>("publishedDate") is null)
+            missing.Add("a published date");
+        if (!HasFeaturedImage(item))
+            missing.Add("a featured image");
+        return missing;
+    }
+
+    private static bool HasFeaturedImage(IContent item)
+    {
+        var raw = item.GetValue("featuredImage")?.ToString();
+        if (string.IsNullOrWhiteSpace(raw) || raw is "[]")
+            return false;
+
+        return raw.Contains("mediaKey", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string JoinFields(IReadOnlyList<string> fields) => fields.Count switch
+    {
+        1 => fields[0],
+        2 => $"{fields[0]} and {fields[1]}",
+        _ => $"{string.Join(", ", fields.Take(fields.Count - 1))}, and {fields[^1]}",
+    };
 
     private NewsDeskItem ToItem(IContent item)
     {

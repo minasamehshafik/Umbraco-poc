@@ -1,6 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -30,11 +37,14 @@ export class NewsCreatePage implements OnDestroy {
   protected readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(255)],
+      validators: [notBlank, Validators.maxLength(255)],
     }),
-    summary: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(2000)] }),
-    content: new FormControl('', { nonNullable: true }),
-    publishedDate: new FormControl(today(), { nonNullable: true }),
+    summary: new FormControl('', {
+      nonNullable: true,
+      validators: [notBlank, Validators.maxLength(2000)],
+    }),
+    content: new FormControl('', { nonNullable: true, validators: [notBlank] }),
+    publishedDate: new FormControl(today(), { nonNullable: true, validators: [Validators.required] }),
   });
 
   constructor() {
@@ -50,7 +60,7 @@ export class NewsCreatePage implements OnDestroy {
     return control.invalid && (control.touched || this.submitted());
   }
 
-  protected message(name: 'title' | 'summary'): string {
+  protected message(name: 'title' | 'summary' | 'content' | 'publishedDate'): string {
     const errors = this.form.controls[name].errors;
     if (errors?.['required']) {
       return 'This field is required.';
@@ -72,6 +82,9 @@ export class NewsCreatePage implements OnDestroy {
     this.imageFile = null;
 
     if (!file) {
+      if (this.submitted()) {
+        this.imageError.set('This field is required.');
+      }
       return;
     }
 
@@ -95,6 +108,9 @@ export class NewsCreatePage implements OnDestroy {
   protected submit(): void {
     this.submitted.set(true);
     this.serverErrors.set([]);
+    if (!this.imageFile && !this.imageError()) {
+      this.imageError.set('This field is required.');
+    }
     if (this.form.invalid || this.imageError() || this.pending()) {
       this.form.markAllAsTouched();
       return;
@@ -103,18 +119,10 @@ export class NewsCreatePage implements OnDestroy {
     const { title, summary, content, publishedDate } = this.form.getRawValue();
     const body = new FormData();
     body.set('title', title.trim());
-    if (summary.trim()) {
-      body.set('summary', summary.trim());
-    }
-    if (content.trim()) {
-      body.set('content', content.trim());
-    }
-    if (publishedDate) {
-      body.set('publishedDate', publishedDate);
-    }
-    if (this.imageFile) {
-      body.set('image', this.imageFile, this.imageFile.name);
-    }
+    body.set('summary', summary.trim());
+    body.set('content', content.trim());
+    body.set('publishedDate', publishedDate);
+    body.set('image', this.imageFile!, this.imageFile!.name);
 
     this.pending.set(true);
     this.http.post<DeskItem>(`${environment.umbracoBaseUrl}/api/v1/editor/news`, body).subscribe({
@@ -135,6 +143,10 @@ export class NewsCreatePage implements OnDestroy {
     }
     this.imagePreview.set(null);
   }
+}
+
+function notBlank(control: AbstractControl): ValidationErrors | null {
+  return typeof control.value === 'string' && control.value.trim() ? null : { required: true };
 }
 
 function today(): string {
