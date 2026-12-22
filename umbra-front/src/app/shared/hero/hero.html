@@ -1,0 +1,31 @@
+@if (visible()) {
+  <section class="hero" [class.has-image]="showImage()">
+    @if (showImage()) {
+      <img
+        class="hero-media"
+        [src]="imageUrl()"
+        [alt]="properties().imageAltText || ''"
+        [style.object-position]="imagePosition()"
+        fetchpriority="high"
+        (error)="onImageError()"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+    }
+
+    <div class="hero-copy">
+      @if (properties().heading?.trim(); as heading) {
+        @if (primary()) {
+          <h1 class="hero-heading">{{ heading }}</h1>
+        } @else {
+          <h2 class="hero-heading">{{ heading }}</h2>
+        }
+      }
+      @if (properties().subheading?.trim(); as subheading) {
+        <p class="hero-subheading">{{ subheading }}</p>
+      }
+      @if (properties().description?.markup?.trim()) {
+        <app-rich-text class="hero-description" [value]="properties().description" tone="inverse" />
+      }
+    </div>
+  </section>
+}

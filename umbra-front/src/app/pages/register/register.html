@@ -1,0 +1,42 @@
+<section class="auth-layout">
+  <div class="auth-aside">
+    <p class="kicker">Membership</p>
+    <h1>Create your account</h1>
+    <p>A free membership opens the stories marked for members. Editors still publish everything in Umbraco.</p>
+  </div>
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (serverErrors().length) {
+      <div class="notice notice--error" role="alert">
+        @for (message of serverErrors(); track message) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    }
+    <div class="field">
+      <label for="register-name">Full name</label>
+      <input id="register-name" type="text" formControlName="name" autocomplete="name" [attr.aria-invalid]="invalid('name')" />
+      @if (invalid('name')) {
+        <p class="field-error">{{ message('name') }}</p>
+      }
+    </div>
+    <div class="field">
+      <label for="register-email">Email</label>
+      <input id="register-email" type="email" formControlName="email" autocomplete="username" [attr.aria-invalid]="invalid('email')" />
+      @if (invalid('email')) {
+        <p class="field-error">{{ message('email') }}</p>
+      }
+    </div>
+    <div class="field">
+      <label for="register-password">Password</label>
+      <input id="register-password" type="password" formControlName="password" autocomplete="new-password" [attr.aria-invalid]="invalid('password')" />
+      <p class="field-hint">At least 10 characters, with upper and lower case, a number, and a symbol.</p>
+      @if (invalid('password')) {
+        <p class="field-error">{{ message('password') }}</p>
+      }
+    </div>
+    <button class="button-primary" type="submit" [disabled]="pending()">
+      {{ pending() ? 'Creating account…' : 'Create account' }}
+    </button>
+    <p class="muted">Already registered? <a routerLink="/login">Log in</a></p>
+  </form>
+</section>

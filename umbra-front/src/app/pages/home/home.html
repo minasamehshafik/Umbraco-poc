@@ -1,0 +1,78 @@
+@if (umbraco.homeStatus() === 'idle' || umbraco.homeStatus() === 'loading') {
+  <p class="status" role="status">Loading…</p>
+} @else if (umbraco.homeStatus() === 'error') {
+  <div class="alert" role="alert">
+    <p>Home could not be loaded from Umbraco.</p>
+    <button type="button" (click)="retry()">Try again</button>
+  </div>
+} @else if (umbraco.homePage(); as page) {
+  @for (section of page.properties.sections?.items ?? []; track section.content.id) {
+    @if (heroProperties(section); as hero) {
+      <app-hero
+        [properties]="hero"
+        [primary]="section.content.id === primaryHeroId(page)"
+      />
+    }
+  }
+  <article class="page">
+    @if (primaryHeroId(page)) {
+      <h2 class="page-heading">{{ page.properties.pageTitle || page.name }}</h2>
+    } @else {
+      <h1 class="page-heading">{{ page.properties.pageTitle || page.name }}</h1>
+    }
+    <app-rich-text [value]="page.properties.bodyText" />
+
+    <section class="home-news" aria-labelledby="home-news-heading">
+      <div class="section-head">
+        <h2 id="home-news-heading" class="section-heading">News</h2>
+        <a routerLink="/news">All stories</a>
+      </div>
+      @if (umbraco.newsStatus() === 'idle' || umbraco.newsStatus() === 'loading') {
+        <p class="muted" role="status">Loading news…</p>
+      } @else if (umbraco.newsStatus() === 'error') {
+        <div class="notice notice--error" role="alert">
+          <p>News could not be loaded from Umbraco.</p>
+          <button type="button" (click)="retryNews()">Try again</button>
+        </div>
+      } @else if (preview().length === 0 && (auth.isLoggedIn() || umbraco.teasers().length === 0)) {
+        <p class="muted">No published news yet.</p>
+      } @else {
+        @if (preview().length) {
+          <ul class="news-list">
+            @for (item of preview(); track item.id) {
+              <li>
+                <app-news-card
+                  [heading]="newsHeading(item)"
+                  [summary]="item.properties.newsSummary"
+                  [date]="item.properties.publishedDate"
+                  [imageUrl]="newsImage(item, 1400)?.url ?? null"
+                  [imageAlt]="newsImage(item)?.alt ?? ''"
+                  [link]="['/news', item.id]"
+                />
+              </li>
+            }
+          </ul>
+        }
+        @if (!auth.isLoggedIn() && umbraco.teasers().length) {
+          <h3 class="section-heading">For members</h3>
+          <ul class="news-list">
+            @for (teaser of umbraco.teasers().slice(0, 4); track teaser.id) {
+              <li>
+                <app-news-card
+                  [locked]="true"
+                  [heading]="teaser.title || teaser.name"
+                  [summary]="teaser.summary"
+                  [date]="teaser.publishDate"
+                  [imageUrl]="teaserImage(teaser.imageUrl)"
+                  [imageAlt]="teaser.title || teaser.name"
+                  [link]="['/login']"
+                  [query]="{ returnUrl: '/news/' + teaser.id }"
+                />
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </article>
+}

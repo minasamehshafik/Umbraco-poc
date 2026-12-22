@@ -1,0 +1,60 @@
+<article class="page">
+  <p class="kicker">Desk</p>
+  <h1>News desk</h1>
+  <p class="lede">
+    Writers can add a draft and see every story. Editors and admins publish and choose which stories are for members.
+  </p>
+
+  <p class="desk-toolbar">
+    <a class="button-link button-primary" routerLink="/manage/new">New story</a>
+  </p>
+
+  @if (notice(); as message) {
+    <div class="notice notice--error" role="alert"><p>{{ message }}</p></div>
+  }
+
+  @if (status() === 'loading') {
+    <p class="muted" role="status">Loading the desk…</p>
+  } @else if (status() === 'error') {
+    <div class="notice notice--error" role="alert">
+      <p>The desk could not be loaded.</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+  } @else if (items().length === 0) {
+    <p class="muted">No news items yet.</p>
+  } @else {
+    <ul class="desk-list">
+      @for (item of items(); track item.key) {
+        <li>
+          <div>
+            <h2>{{ item.title }}</h2>
+            <p class="muted">
+              {{ item.published ? 'Published' : 'Draft' }}
+              @if (item.publishedDate) {
+                · {{ item.publishedDate | date: 'd MMM y' }}
+              }
+              @if (item.membersOnly) {
+                · For members
+              }
+            </p>
+          </div>
+          @if (auth.canPublish()) {
+            <div class="actions">
+              @if (item.published) {
+                <button type="button" (click)="unpublish(item)">Unpublish</button>
+              } @else {
+                <button type="button" (click)="publish(item)">Publish</button>
+              }
+              <button type="button" [disabled]="item.membersOnlyInherited" (click)="toggleAccess(item)">
+                {{ item.membersOnly ? 'Make public' : 'Members only' }}
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    @if (!auth.canPublish()) {
+      <p class="muted">Publishing and members-only changes need an Editor or Admin role.</p>
+    }
+  }
+</article>

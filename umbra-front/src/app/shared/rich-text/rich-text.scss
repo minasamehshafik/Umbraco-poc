@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.rich-text {
+  display: grid;
+  gap: 1rem;
+}
+
+.rich-text :where(p, ul, ol) {
+  margin: 0;
+}
+
+.rich-text :where(a) {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+  transition: color 0.2s ease;
+}
+
+.rich-text :where(a:hover) {
+  color: color-mix(in srgb, var(--accent) 72%, black);
+}
+
+:host.inverse .rich-text :where(a) {
+  color: inherit;
+}
+
+.rich-text :where(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.missing-image,
+.empty {
+  margin: 0;
+  color: var(--muted);
+}

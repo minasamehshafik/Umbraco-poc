@@ -1,0 +1,45 @@
+<article class="page">
+  <h1>Your account</h1>
+  @if (auth.member(); as member) {
+    <p class="muted">{{ member.email }}</p>
+    <p>Groups: {{ member.groups.join(', ') || 'None' }}</p>
+  }
+
+  <section>
+    <h2 class="section-heading">Name</h2>
+    <form class="form" [formGroup]="nameForm" (ngSubmit)="saveName()">
+      @for (message of nameErrors(); track message) {
+        <p class="field-error">{{ message }}</p>
+      }
+      @if (nameMessage(); as message) {
+        <p class="notice">{{ message }}</p>
+      }
+      <div class="field">
+        <label for="account-name">Full name</label>
+        <input id="account-name" type="text" formControlName="name" />
+      </div>
+      <button class="button-primary" type="submit">Save name</button>
+    </form>
+  </section>
+
+  <section>
+    <h2 class="section-heading">Password</h2>
+    <form class="form" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+      @for (message of passwordErrors(); track message) {
+        <p class="field-error">{{ message }}</p>
+      }
+      @if (passwordMessage(); as message) {
+        <p class="notice">{{ message }}</p>
+      }
+      <div class="field">
+        <label for="account-current">Current password</label>
+        <input id="account-current" type="password" formControlName="currentPassword" autocomplete="current-password" />
+      </div>
+      <div class="field">
+        <label for="account-new">New password</label>
+        <input id="account-new" type="password" formControlName="newPassword" autocomplete="new-password" />
+      </div>
+      <button class="button-primary" type="submit">Update password</button>
+    </form>
+  </section>
+</article>

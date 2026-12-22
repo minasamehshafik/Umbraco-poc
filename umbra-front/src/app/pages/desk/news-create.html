@@ -1,0 +1,68 @@
+<article class="page">
+  <p class="kicker">Desk</p>
+  <h1>New story</h1>
+  <p class="lede">Save a draft here. An editor publishes it from the desk when it is ready.</p>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (serverErrors().length) {
+      <div class="notice notice--error" role="alert">
+        @for (message of serverErrors(); track message) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="story-title">Title</label>
+      <input id="story-title" type="text" formControlName="title" maxlength="255" [attr.aria-invalid]="invalid('title')" />
+      @if (invalid('title')) {
+        <p class="field-error">{{ message('title') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="story-summary">Summary</label>
+      <textarea id="story-summary" formControlName="summary" rows="3" maxlength="2000" [attr.aria-invalid]="invalid('summary')"></textarea>
+      @if (invalid('summary')) {
+        <p class="field-error">{{ message('summary') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="story-content">Body</label>
+      <textarea id="story-content" formControlName="content" rows="10"></textarea>
+      <p class="field-hint">Leave a blank line between paragraphs.</p>
+    </div>
+
+    <div class="field">
+      <label for="story-date">Published date</label>
+      <input id="story-date" type="date" formControlName="publishedDate" />
+    </div>
+
+    <div class="field">
+      <label for="story-image">Featured image</label>
+      <input
+        id="story-image"
+        class="file-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onImage($event)"
+        [attr.aria-invalid]="imageError() ? true : null"
+      />
+      <p class="field-hint">Optional. JPEG, PNG, or WebP, up to 5 MB.</p>
+      @if (imageError(); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+      @if (imagePreview(); as preview) {
+        <img class="image-preview" [src]="preview" alt="Selected featured image preview" />
+      }
+    </div>
+
+    <div class="actions">
+      <button class="button-primary" type="submit" [disabled]="pending()">
+        {{ pending() ? 'Saving draft…' : 'Save draft' }}
+      </button>
+      <a class="button-link" routerLink="/manage">Cancel</a>
+    </div>
+  </form>
+</article>

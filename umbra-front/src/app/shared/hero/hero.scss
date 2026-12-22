@@ -1,0 +1,97 @@
+:host {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(22rem, 68vh, 36rem);
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--on-hero);
+}
+
+.hero-media,
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-media {
+  object-fit: cover;
+}
+
+.hero-scrim {
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--ink) 86%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 64%, transparent) 36%,
+      color-mix(in srgb, var(--ink) 28%, transparent) 68%,
+      color-mix(in srgb, var(--ink) 14%, transparent) 100%
+    ),
+    linear-gradient(to top, color-mix(in srgb, var(--ink) 45%, transparent), transparent 42%);
+}
+
+.hero-copy {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 0.7rem;
+  width: var(--content);
+  min-height: clamp(22rem, 68vh, 36rem);
+  margin-inline: auto;
+  padding-block: clamp(2.75rem, 6vw, 4.5rem);
+}
+
+.hero-heading {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--on-hero);
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(2.75rem, 6vw, 4.6rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.hero-subheading {
+  margin: 0;
+  max-width: 36rem;
+  color: color-mix(in srgb, var(--on-hero) 88%, transparent);
+  font-size: clamp(1.125rem, 2vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.hero-description {
+  max-width: 38rem;
+  color: color-mix(in srgb, var(--on-hero) 92%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-media {
+    animation: hero-settle 1.1s ease both;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.05);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero,
+  .hero-copy {
+    min-height: 24rem;
+  }
+}

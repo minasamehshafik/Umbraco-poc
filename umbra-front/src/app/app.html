@@ -1,0 +1,109 @@
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header id="top" class="site-header" tabindex="-1">
+  <div class="header-bar">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark" aria-hidden="true">U</span>
+      Umbra
+    </a>
+    <nav aria-label="Primary">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/news" routerLinkActive="active">News</a>
+      <a routerLink="/about-us" routerLinkActive="active">About</a>
+      <a routerLink="/contact-us" routerLinkActive="active">Contact</a>
+    </nav>
+    <div class="header-actions">
+      @if (auth.isLoggedIn()) {
+        @if (auth.canWrite()) {
+          <a routerLink="/manage" routerLinkActive="active">Desk</a>
+        }
+        @if (auth.isAdmin()) {
+          <a routerLink="/manage/members" routerLinkActive="active">Members</a>
+        }
+        <a routerLink="/account" routerLinkActive="active">{{ auth.member()?.name }}</a>
+        <button type="button" (click)="signOut()">Sign out</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Log in</a>
+        <a class="join" routerLink="/register" routerLinkActive="active">Join</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" routerLink="/">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        Umbra
+      </a>
+      <p>Pages and stories are published in Umbraco. This site is where they are read.</p>
+    </div>
+
+    <nav class="footer-col" aria-label="Stories and pages">
+      <h2>In the library</h2>
+      <a routerLink="/news" routerLinkActive="active">
+        <span>Stories</span>
+        <small>The news list, including notes for members</small>
+      </a>
+      <a routerLink="/about-us" routerLinkActive="active">
+        <span>About</span>
+        <small>What this project is for</small>
+      </a>
+      <a routerLink="/contact-us" routerLinkActive="active">
+        <span>Contact</span>
+        <small>How to reach the desk</small>
+      </a>
+    </nav>
+
+    <nav class="footer-col" aria-label="Account">
+      <h2>Your account</h2>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/account" routerLinkActive="active">
+          <span>{{ auth.member()?.name }}</span>
+          <small>Name, email, and password</small>
+        </a>
+        @if (auth.canWrite()) {
+          <a routerLink="/manage" routerLinkActive="active">
+            <span>Desk</span>
+            <small>Create stories, publish, and member access</small>
+          </a>
+        }
+        @if (auth.isAdmin()) {
+          <a routerLink="/manage/members" routerLinkActive="active">
+            <span>Members</span>
+            <small>Writer, editor, and admin roles</small>
+          </a>
+        }
+        <button class="footer-signout" type="button" (click)="signOut()">Sign out</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">
+          <span>Log in</span>
+          <small>Open stories saved for members</small>
+        </a>
+        <a routerLink="/register" routerLinkActive="active">
+          <span>Create an account</span>
+          <small>Membership is free</small>
+        </a>
+      }
+    </nav>
+  </div>
+
+  <div class="footer-base">
+    @if (copyright(); as text) {
+      <p>{{ text }}</p>
+    } @else if (umbraco.homeStatus() === 'error') {
+      <p role="alert">
+        Footer text could not be loaded.
+        <button type="button" (click)="retryHome()">Try again</button>
+      </p>
+    } @else {
+      <p>Umbra — content from Umbraco, shown in Angular.</p>
+    }
+    <a href="#top" (click)="backToTop($event)">Back to top</a>
+  </div>
+</footer>

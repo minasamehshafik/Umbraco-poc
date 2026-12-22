@@ -1,0 +1,47 @@
+@if (loading()) {
+  <p class="status" role="status">Loading…</p>
+} @else if (notFound()) {
+  <article class="page">
+    <h1>News not found</h1>
+    <p>This article is not published, or it does not exist.</p>
+    <p><a routerLink="/">Back to home</a></p>
+  </article>
+} @else if (locked()) {
+  <article class="page locked-article">
+    <p class="kicker">For members</p>
+    <h1>{{ teaser()?.title || teaser()?.name || 'This story is for members' }}</h1>
+    @if (teaser()?.summary; as summary) {
+      <p class="lede">{{ summary }}</p>
+    }
+    <p>Sign in, or create a free account, to read it. The article body stays on the server until then.</p>
+    <p class="actions">
+      <a class="button-link button-primary" routerLink="/login" [queryParams]="{ returnUrl: '/news/' + id() }">Log in</a>
+      <a class="button-link" routerLink="/register" [queryParams]="{ returnUrl: '/news/' + id() }">Create an account</a>
+    </p>
+    <p><a routerLink="/news">Back to news</a></p>
+  </article>
+} @else if (error()) {
+  <div class="alert" role="alert">
+    <p>This article could not be loaded from Umbraco.</p>
+    <button type="button" (click)="retry()">Try again</button>
+  </div>
+} @else if (article(); as item) {
+  <article class="page">
+    <p class="breadcrumb"><a routerLink="/news">News</a></p>
+    <h1>{{ newsHeading(item) }}</h1>
+    @if (item.properties.publishedDate) {
+      <p class="article-date">
+        <time [attr.datetime]="item.properties.publishedDate">{{ item.properties.publishedDate | date: 'd MMM y' }}</time>
+      </p>
+    }
+    @if (newsImage(item, 2400); as image) {
+      <figure class="article-figure">
+        <img [src]="image.url" [alt]="image.alt" />
+      </figure>
+    }
+    @if (item.properties.newsSummary) {
+      <p class="article-summary">{{ item.properties.newsSummary }}</p>
+    }
+    <app-rich-text [value]="item.properties.newsContent" />
+  </article>
+}

@@ -1,0 +1,24 @@
+# Separate project git dirs are replaced by this combined repo.
+**/.git
+
+# Angular
+umbra-front/node_modules/
+umbra-front/dist/
+umbra-front/.angular/cache/
+
+# Umbraco / .NET
+umbraco/.vs/
+umbraco/**/bin/
+umbraco/**/obj/
+umbraco/_run-log.txt
+umbraco/Umbraco.Headless/appsettings.Development.json
+umbraco/Umbraco.Headless/umbraco/Data/*.sqlite.db
+umbraco/Umbraco.Headless/umbraco/Data/*.sqlite.db-shm
+umbraco/Umbraco.Headless/umbraco/Data/*.sqlite.db-wal
+umbraco/Umbraco.Headless/umbraco/Data/TEMP/
+umbraco/Umbraco.Headless/umbraco/Logs/
+umbraco/Umbraco.Headless/wwwroot/media/
+
+# OS / editor
+.DS_Store
+Thumbs.db

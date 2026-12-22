@@ -1,0 +1,54 @@
+<article class="page">
+  <p class="kicker">Stories</p>
+  <h1>News</h1>
+  <p class="lede">Published notes from the news section. Stories marked for members stay closed until you sign in.</p>
+
+  @if (umbraco.newsStatus() === 'loading' && umbraco.newsItems().length === 0) {
+    <p class="muted" role="status">Loading news…</p>
+  } @else if (umbraco.newsStatus() === 'error' && umbraco.newsItems().length === 0) {
+    <div class="notice notice--error" role="alert">
+      <p>News could not be loaded from Umbraco.</p>
+      <button type="button" (click)="umbraco.reloadNews()">Try again</button>
+    </div>
+  } @else if (umbraco.newsItems().length === 0 && (auth.isLoggedIn() || umbraco.teasers().length === 0)) {
+    <p class="muted">No published news yet.</p>
+  } @else {
+    @if (umbraco.newsItems().length) {
+      <ul class="news-list">
+        @for (item of umbraco.newsItems(); track item.id) {
+          <li>
+            <app-news-card
+              [heading]="newsHeading(item)"
+              [summary]="item.properties.newsSummary"
+              [date]="item.properties.publishedDate"
+              [imageUrl]="newsImage(item, 1400)?.url ?? null"
+              [imageAlt]="newsImage(item)?.alt ?? ''"
+              [link]="['/news', item.id]"
+            />
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (!auth.isLoggedIn() && umbraco.teasers().length) {
+    <h2 class="section-heading">For members</h2>
+    <p class="lede">These titles are public. The article itself opens after you sign in.</p>
+    <ul class="news-list">
+      @for (teaser of umbraco.teasers(); track teaser.id) {
+        <li>
+          <app-news-card
+            [locked]="true"
+            [heading]="teaser.title || teaser.name"
+            [summary]="teaser.summary"
+            [date]="teaser.publishDate"
+            [imageUrl]="teaserImage(teaser.imageUrl)"
+            [imageAlt]="teaser.title || teaser.name"
+            [link]="['/login']"
+            [query]="{ returnUrl: '/news/' + teaser.id }"
+          />
+        </li>
+      }
+    </ul>
+  }
+</article>

@@ -1,0 +1,53 @@
+<article class="page">
+  <p class="kicker">Admin</p>
+  <h1>Members</h1>
+  <p class="lede">
+    Grant Writer, Editor, or Admin. Approving, unlocking, and deleting a member stays in the Umbraco backoffice.
+  </p>
+
+  @if (notice(); as message) {
+    <div class="notice" role="status"><p>{{ message }}</p></div>
+  }
+
+  @if (status() === 'loading') {
+    <p class="muted" role="status">Loading members…</p>
+  } @else if (status() === 'error') {
+    <div class="notice notice--error" role="alert">
+      <p>Members could not be loaded.</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+  } @else if (members().length === 0) {
+    <p class="muted">No members yet. Create one from Join.</p>
+  } @else {
+    <ul class="desk-list">
+      @for (member of members(); track member.key) {
+        <li>
+          <div>
+            <h2>{{ member.name }}</h2>
+            <p class="muted">
+              {{ member.email }}
+              @if (!member.isApproved) {
+                · Not approved
+              }
+              @if (member.isLockedOut) {
+                · Locked
+              }
+            </p>
+          </div>
+          <div class="role-choices">
+            @for (role of roles; track role) {
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="hasRole(member, role)"
+                  (change)="toggle(member, role, $any($event.target).checked)"
+                />
+                {{ role }}
+              </label>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</article>

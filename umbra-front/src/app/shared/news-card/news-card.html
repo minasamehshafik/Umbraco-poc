@@ -1,0 +1,26 @@
+<a class="news-card" [class.is-locked]="locked()" [routerLink]="link()" [queryParams]="query()">
+  @if (imageUrl(); as url) {
+    @if (!imageFailed()) {
+      <span class="news-card-media">
+        <img [src]="url" [alt]="imageAlt()" loading="lazy" decoding="async" (error)="onImageError()" />
+      </span>
+    }
+  }
+  <span class="news-card-body">
+    @if (locked()) {
+      <span class="card-kicker">For members</span>
+    }
+    <h3>{{ heading() }}</h3>
+    @if (date(); as published) {
+      <time [attr.datetime]="published">{{ published | date: 'd MMM y' }}</time>
+    }
+    @if (summary(); as text) {
+      <p>{{ text }}</p>
+    }
+    @if (locked()) {
+      <p class="card-note">Sign in to read the full story.</p>
+    } @else {
+      <span class="card-more">Read story</span>
+    }
+  </span>
+</a>

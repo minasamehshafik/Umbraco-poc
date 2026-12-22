@@ -1,0 +1,13 @@
+@if (loading()) {
+  <p class="status" role="status">Loading…</p>
+} @else if (error()) {
+  <div class="alert" role="alert">
+    <p>Contact Us could not be loaded from Umbraco.</p>
+    <button type="button" (click)="retry()">Try again</button>
+  </div>
+} @else if (page(); as content) {
+  <article class="page">
+    <h1>Contact Us</h1>
+    <app-rich-text [value]="content.properties.bodyText" />
+  </article>
+}

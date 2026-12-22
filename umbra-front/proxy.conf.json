@@ -1,0 +1,20 @@
+{
+  "/api": {
+    "target": "https://localhost:44312",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/umbraco": {
+    "target": "https://localhost:44312",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/media": {
+    "target": "https://localhost:44312",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  }
+}
